@@ -1,0 +1,213 @@
+#include <stdio.h>
+#include <string.h>
+
+#define N 100
+#define SUBJECTS 5
+
+struct Student
+{
+    int roll;
+    char name[50];
+    float marks[SUBJECTS];
+    float total, percentage, cgpa;
+};
+
+struct Student s[N];
+int count = 0;
+
+void calculate(int i)
+{
+    s[i].total = 0;
+
+    for (int j = 0; j < SUBJECTS; j++)
+    {
+        s[i].total += s[i].marks[j];
+    }
+
+    s[i].percentage = s[i].total / SUBJECTS;
+    s[i].cgpa = s[i].percentage / 10;
+}
+
+void addStudent()
+{
+    int n;
+
+    printf("Enter number of students: ");
+    scanf("%d", &n);
+
+    if (count + n > N)
+    {
+        printf("Limit exceeded!\n");
+        return;
+    }
+
+    for (int i = 0; i < n; i++)
+    {
+        printf("Enter roll number: ");
+        scanf("%d", &s[count].roll);
+
+        printf("Enter name: ");
+        scanf(" %49[^\n]", s[count].name);
+
+        for (int j = 0; j < SUBJECTS; j++)
+        {
+            printf("Enter marks %d: ", j + 1);
+            scanf("%f", &s[count].marks[j]);
+        }
+
+        calculate(count);
+        count++;
+    }
+}
+
+void display()
+{
+    for (int i = 0; i < count; i++)
+    {
+        printf("\nRoll Number: %d", s[i].roll);
+        printf("\nName: %s", s[i].name);
+        printf("\nTotal: %.2f", s[i].total);
+        printf("\nPercentage: %.2f", s[i].percentage);
+        printf("\nCGPA: %.2f\n", s[i].cgpa);
+    }
+}
+
+void searchRoll()
+{
+    int roll, found = 0;
+
+    printf("Enter roll number: ");
+    scanf("%d", &roll);
+
+    for (int i = 0; i < count; i++)
+    {
+        if (s[i].roll == roll)
+        {
+            printf("Name: %s", s[i].name);
+            printf("\nCGPA: %.2f\n", s[i].cgpa);
+            found = 1;
+            break;
+        }
+    }
+
+    if (found == 0)
+        printf("Student not found!\n");
+}
+
+void searchName()
+{
+    char name[50];
+    int found = 0;
+
+    printf("Enter name: ");
+    scanf(" %49[^\n]", name);
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(s[i].name, name) == 0)
+        {
+            printf("Roll Number: %d", s[i].roll);
+            printf("\nCGPA: %.2f\n", s[i].cgpa);
+            found = 1;
+        }
+    }
+
+    if (found == 0)
+        printf("Student not found!\n");
+}
+
+void sortCGPA()
+{
+    struct Student temp;
+
+    for (int i = 0; i < count; i++)
+    {
+        for (int j = i + 1; j < count; j++)
+        {
+            if (s[i].cgpa < s[j].cgpa)
+            {
+                temp = s[i];
+                s[i] = s[j];
+                s[j] = temp;
+            }
+        }
+    }
+
+    display();
+}
+
+void sortMarks()
+{
+    struct Student temp;
+
+    for (int i = 0; i < count; i++)
+    {
+        for (int j = i + 1; j < count; j++)
+        {
+            if (s[i].total < s[j].total)
+            {
+                temp = s[i];
+                s[i] = s[j];
+                s[j] = temp;
+            }
+        }
+    }
+
+    display();
+}
+
+int main()
+{
+    int choice;
+
+    do
+    {
+        printf("\n1. Add Student");
+        printf("\n2. Display Students");
+        printf("\n3. Search by Roll Number");
+        printf("\n4. Search by Name");
+        printf("\n5. Sort by CGPA");
+        printf("\n6. Sort by Marks");
+        printf("\n7. Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                searchRoll();
+                break;
+
+            case 4:
+                searchName();
+                break;
+
+            case 5:
+                sortCGPA();
+                break;
+
+            case 6:
+                sortMarks();
+                break;
+
+            case 7:
+                printf("Thank you!");
+                break;
+
+            default:
+                printf("Invalid choice!");
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
